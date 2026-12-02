@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import type { ExpandedRecord } from './types.ts';
 
 let verboseEnabled = false;
@@ -51,7 +52,7 @@ export async function readToken(tokenFile: string): Promise<string> {
   }
 
   const expandedPath = expandHome(tokenFile);
-  const token = (await Bun.file(expandedPath).text()).trim();
+  const token = (await readFile(expandedPath, 'utf8')).trim();
   if (!token) {
     fail(`tokenFile is empty: ${tokenFile}`);
   }

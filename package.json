@@ -1,7 +1,11 @@
 {
   "name": "dnsctl-nix",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
+  "bin": {
+    "dnsctl": "dist/main.js"
+  },
   "dependencies": {
     "commander": "^14.0.3"
   },
@@ -10,10 +14,9 @@
     "typescript": "^5.6.0"
   },
   "scripts": {
-    "build": "rm -rf dist && bun build src/main.ts --target=bun --format=esm --outfile=dist/main.js --minify",
-    "check": "bun run typecheck && bun run build",
-    "sync:nix": "bunx bun2nix -o bun.nix",
-    "start": "bun dist/main.js",
-    "typecheck": "bunx tsc --noEmit"
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && chmod +x dist/main.js",
+    "check": "npm run typecheck && npm run build",
+    "start": "node dist/main.js",
+    "typecheck": "tsc --noEmit"
   }
 }

@@ -4,8 +4,6 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs";
     flake-utils.url = "github:numtide/flake-utils";
-    bun2nix.url = "github:nix-community/bun2nix?tag=2.0.8";
-    bun2nix.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   nixConfig = {
@@ -24,14 +22,12 @@
       self,
       nixpkgs,
       flake-utils,
-      bun2nix,
     }:
     (flake-utils.lib.eachSystem flake-utils.lib.defaultSystems (
       system:
       let
         pkgs = import nixpkgs {
           inherit system;
-          overlays = [ bun2nix.overlays.default ];
         };
         package = pkgs.callPackage ./default.nix { };
       in
@@ -40,10 +36,9 @@
           default = package;
           "dnsctl.nix" = package;
         };
-        devShell = pkgs.mkShell {
+        devShells.default = pkgs.mkShell {
           buildInputs = [
-            pkgs.bun
-            pkgs.bun2nix
+            pkgs.nodejs
           ];
         };
       }

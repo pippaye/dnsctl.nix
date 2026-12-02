@@ -1,3 +1,6 @@
+#!/usr/bin/env node
+import { spawnSync } from 'node:child_process';
+import { readFile } from 'node:fs/promises';
 import { Command, CommanderError } from 'commander';
 import type { DiffResult, ExpandedRecord, Plan } from './types.ts';
 import { providerForZone } from './providers/index.ts';
@@ -54,14 +57,19 @@ function resolveFlakeRef(flake?: string): string {
 }
 
 function runNixEval(args: string[]): string {
-  const result = Bun.spawnSync(['nix', ...args], {
-    stdout: 'pipe',
-    stderr: 'pipe',
+  const result = spawnSync('nix', args, {
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
   });
-  const stdout = new TextDecoder().decode(result.stdout).trim();
-  const stderr = new TextDecoder().decode(result.stderr).trim();
 
-  if (result.exitCode !== 0) {
+  if (result.error) {
+    fail(result.error.message);
+  }
+
+  const stdout = (result.stdout ?? '').trim();
+  const stderr = (result.stderr ?? '').trim();
+
+  if (result.status !== 0) {
     fail(stderr || 'nix eval failed');
   }
 
@@ -92,7 +100,7 @@ async function loadPlan(options: GlobalOptions): Promise<Plan> {
 
   const planPath = options.plan ?? 'plan.json';
   verbose('Reading plan file', { planPath });
-  const planContent = await Bun.file(planPath).text();
+  const planContent = await readFile(planPath, 'utf8');
   const plan = JSON.parse(planContent);
   validatePlan(plan);
   logPlanSummary(plan);
