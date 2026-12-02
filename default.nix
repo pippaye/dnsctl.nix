@@ -9,7 +9,7 @@ buildNpmPackage {
 
   src = ./.;
 
-  npmDepsHash = lib.fakeHash;
+  npmDepsHash = "sha256-+ai4OIKlYRjdaULsXlDC1yrVHjG1A/TWumz3insKKno=";
 
   meta = {
     description = "Nix-native DNS IaC";
